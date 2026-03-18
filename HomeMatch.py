@@ -23,6 +23,7 @@ from langchain.vectorstores import Chroma
 
 # --- LLM Setup ---
 llm = OpenAI(model_name="gpt-3.5-turbo-instruct", temperature=0.7, max_tokens=2000)
+personalization_llm = OpenAI(model_name="gpt-3.5-turbo-instruct", temperature=0.2, max_tokens=1000)
 
 
 # --- Step 1: Generate Real Estate Listings ---
@@ -173,16 +174,24 @@ PERSONALIZATION_PROMPT = PromptTemplate(
     input_variables=["listing", "preferences"],
     template="""You are a real estate agent personalizing a property listing for a specific buyer.
 
-Here is the original listing:
+ORIGINAL LISTING (these are the facts — every detail below is fixed and must not be changed,
+added to, or contradicted):
 {listing}
 
-Here are the buyer's preferences:
+BUYER PREFERENCES:
 {preferences}
 
-Rewrite the listing description to emphasize features that match the buyer's preferences.
-IMPORTANT: Do NOT change any factual information (price, size, bedrooms, bathrooms, location).
-Only enhance and personalize the description to highlight aspects most relevant to this buyer.
-Make it engaging and appealing while staying truthful.
+Rewrite ONLY the description and neighborhood description to emphasize aspects of THIS
+SPECIFIC PROPERTY that align with the buyer's preferences.
+
+STRICT RULES:
+1. Do NOT change, add, or contradict any factual detail (price, bedrooms, bathrooms,
+   house size, neighborhood name).
+2. Do NOT mention features that are not in the original listing. If the buyer wants a
+   backyard but the listing has none, do not mention a backyard.
+3. Only highlight and reframe features that ACTUALLY EXIST in the listing.
+4. If few features match the buyer's preferences, focus on the ones that do match and
+   keep the description concise.
 
 Personalized Description:""",
 )
@@ -241,7 +250,7 @@ def main():
         print(doc.page_content)
 
         print(f"\nPersonalized Description:")
-        personalized = personalize_listing(llm, doc.page_content, buyer_preferences)
+        personalized = personalize_listing(personalization_llm, doc.page_content, buyer_preferences)
         print(personalized)
 
     print(f"\n{'=' * 60}")
