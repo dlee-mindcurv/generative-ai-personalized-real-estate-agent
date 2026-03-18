@@ -11,7 +11,7 @@ import os
 import json
 import re
 
-os.environ["OPENAI_API_KEY"] = "voc-412387529126677456604869b2cfa02d1606.01833628"
+os.environ["OPENAI_API_KEY"] = "YOUR API KEY"
 os.environ["OPENAI_API_BASE"] = "https://openai.vocareum.com/v1"
 
 from langchain.llms import OpenAI
